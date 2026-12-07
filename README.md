@@ -754,3 +754,5 @@ Audit details, trust boundaries and lifecycle: [security](docs/SECURITY.md),
 Contributions should extend templates first and keep the transaction engine
 independent of a particular window manager. Existing user configurations and
 desktop behavior must remain under explicit user control.
+
+See the [btop integration guide](docs/BTOP.md) for semantic palette sync and rollback.

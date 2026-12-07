@@ -1,3 +1,4 @@
+pub mod btop;
 pub mod discovery;
 pub mod reload;
 pub mod setup;

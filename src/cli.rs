@@ -25,6 +25,11 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub enum Commands {
+    /// Apply or roll back the btop integration.
+    Btop {
+        #[command(subcommand)]
+        command: adapters::btop::Command,
+    },
     /// Opt-in wallpaper hook and synchronization controls. Never changes wallpaper.
     Wallpaper {
         #[command(subcommand)]
@@ -137,6 +142,10 @@ fn desktop_root(paths: &Paths, isolated: bool, desktop: Option<PathBuf>) -> Resu
 pub fn run(cli: Cli) -> Result<()> {
     let isolated = cli.config_dir.is_some();
     let paths = Paths::discover(cli.config_dir, cli.state_dir)?;
+    if let Commands::Btop { command } = cli.command {
+        crate::ensure!(!isolated, "use XDG_CONFIG_HOME to isolate btop configuration");
+        return adapters::btop::run(paths, command);
+    }
     if let Commands::Wallpaper { command } = cli.command {
         return crate::wallpaper::run(&paths, command);
     }
@@ -249,7 +258,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Commands::Wallpaper { .. } | Commands::Integrate { .. } | Commands::Adapters { .. } => {
             unreachable!()
         }
-        Commands::Init => unreachable!(),
+        Commands::Init | Commands::Btop { .. } => unreachable!(),
         Commands::List { names_only } => {
             for (id, palette) in palette::list(&paths.config)? {
                 if names_only {
