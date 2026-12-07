@@ -5,7 +5,7 @@ palette. The command accepts a version 1 palette on stdin, so the same adapter
 works with Preset, Dynamic, Hybrid, and Custom.
 
 ```sh
-chroma btop apply < palette.json
+chroma desktop render --mode preset | chroma btop apply
 chroma btop rollback
 ```
 

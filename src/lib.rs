@@ -3,6 +3,7 @@
 pub mod adapters;
 pub mod cli;
 pub mod config;
+pub mod desktop;
 pub mod engine;
 pub mod integration;
 pub mod palette;

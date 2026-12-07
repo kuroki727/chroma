@@ -30,6 +30,8 @@ pub enum Commands {
         #[command(subcommand)]
         command: adapters::btop::Command,
     },
+    /// Produce a versioned semantic palette for desktop shells.
+    Desktop(crate::desktop::Args),
     /// Opt-in wallpaper hook and synchronization controls. Never changes wallpaper.
     Wallpaper {
         #[command(subcommand)]
@@ -146,6 +148,9 @@ pub fn run(cli: Cli) -> Result<()> {
         crate::ensure!(!isolated, "use XDG_CONFIG_HOME to isolate btop configuration");
         return adapters::btop::run(paths, command);
     }
+    if let Commands::Desktop(args) = cli.command {
+        return crate::desktop::run(&paths, args);
+    }
     if let Commands::Wallpaper { command } = cli.command {
         return crate::wallpaper::run(&paths, command);
     }
@@ -258,7 +263,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Commands::Wallpaper { .. } | Commands::Integrate { .. } | Commands::Adapters { .. } => {
             unreachable!()
         }
-        Commands::Init | Commands::Btop { .. } => unreachable!(),
+        Commands::Init | Commands::Desktop(_) | Commands::Btop { .. } => unreachable!(),
         Commands::List { names_only } => {
             for (id, palette) in palette::list(&paths.config)? {
                 if names_only {

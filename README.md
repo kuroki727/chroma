@@ -755,4 +755,47 @@ Contributions should extend templates first and keep the transaction engine
 independent of a particular window manager. Existing user configurations and
 desktop behavior must remain under explicit user control.
 
-See the [btop integration guide](docs/BTOP.md) for semantic palette sync and rollback.
+## Semantic JSON for desktop shells
+
+The optional `desktop` interface exports a complete palette to stdout. Fieldnote Shell consumes it through one Quickshell service. This interface is independent of the existing `generate`, `apply`, and `rollback` workflows.
+
+```sh
+chroma desktop catalog
+chroma desktop render --mode dynamic --style field-notes --image "$HOME/Pictures/wall.png"
+chroma desktop render --mode hybrid --preset nord --style muted --image "$HOME/Pictures/wall.jpg"
+chroma desktop render --mode preset --preset old-paper
+chroma desktop render --mode custom --custom '#191916' '#24241F' '#E1D9C8' '#929B7C'
+chroma desktop clear-cache
+chroma desktop render --mode preset | chroma desktop validate
+```
+
+The version 1 document has `version` (integer), `name` (string), `colors` (object), and `ansi` (an array of 16 strings in index order). All colors are opaque sRGB written as `#RRGGBB`. The following excerpt shows the token format.
+
+```json
+{
+  "version": 1,
+  "name": "Field Notes",
+  "colors": {
+    "background": "#191916",
+    "surface": "#24241F",
+    "surfaceElevated": "#2C2D26",
+    "foreground": "#E1D9C8",
+    "accent": "#929B7C",
+    "accentForeground": "#191916"
+  }
+}
+```
+
+A Quickshell consumer can execute `["chroma", "desktop", "render", "--mode", "preset", "--preset", "field-notes"]` using one `Quickshell.Io.Process` and a `StdioCollector`. Publish the parsed document as a single property only after the process succeeds and all required roles validate. Fieldnote also provides a legacy reader for the flat `templates/colors.json` export.
+
+The wallpaper styles are `field-notes`, `natural`, `muted`, `vibrant`, `monochrome`, and `deep-dark`. The rendering controls accept integers from 0 to 100. `--saturation`, `--warmth`, and `--intensity` affect extracted accents, `--brightness` affects Dynamic surfaces, and `--contrast` raises the target for primary text. Rendering retains the best attainable contrast when a fixed custom background cannot reach the requested value.
+
+The cache stores the source generator output under `${XDG_CACHE_HOME:-$HOME/.cache}/chroma/desktop-v1/` (or `cache/desktop-v1/` under `--config-dir`). Its key uses device, inode, length, and nanosecond mtime and ctime. Style, user parameters, preset selection, and semantic role derivation are applied after the cache lookup. Bump the cache revision when changing the source algorithm or its cached data contract. `desktop render` does not apply the theme or change wallpapers.
+
+## btop integration
+
+Fieldnote Shell synchronizes btop through **Appearance → Integrations**.
+Choose **btop · On** to apply the current Chroma palette and follow future
+palette changes. Choose **btop · Off** to stop synchronization. Chroma writes
+`~/.config/btop/themes/chroma.theme` by default and records changes for rollback.
+See the [btop integration guide](docs/BTOP.md) for CLI usage and recovery.
