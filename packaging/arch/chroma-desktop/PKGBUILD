@@ -1,0 +1,33 @@
+pkgname=chroma-desktop
+pkgver=0.3.1
+pkgrel=1
+pkgdesc='Wallpaper-driven color engine for Linux desktops'
+arch=('x86_64' 'aarch64')
+url='https://github.com/kuroki727/chroma'
+license=('MIT')
+depends=('glibc' 'gcc-libs')
+makedepends=('cargo' 'git')
+conflicts=('chroma' 'chroma-bin')
+source=("chroma::git+${url}.git#tag=v${pkgver}")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$srcdir/chroma"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$srcdir/chroma"
+  cargo build --frozen --release --target-dir target
+}
+
+check() {
+  cd "$srcdir/chroma"
+  cargo test --frozen --target-dir target
+}
+
+package() {
+  cd "$srcdir/chroma"
+  install -Dm755 target/release/chroma "$pkgdir/usr/bin/chroma"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

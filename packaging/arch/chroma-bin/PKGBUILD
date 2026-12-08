@@ -1,0 +1,46 @@
+pkgname=chroma-bin
+pkgver=0.3.1
+pkgrel=1
+pkgdesc='Wallpaper-driven color engine for Linux desktops (prebuilt)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/kuroki727/chroma'
+license=('MIT')
+conflicts=('chroma' 'chroma-desktop')
+options=('!strip' '!debug')
+_release="v${pkgver}"
+_release_url="${url}/releases/download/${_release}"
+_x86_archive="chroma-${_release}-linux-x86_64-musl.tar.gz"
+_arm_archive="chroma-${_release}-linux-aarch64-musl.tar.gz"
+_manifest="chroma-${_release}-SHA256SUMS"
+source=("${_manifest}::${_release_url}/SHA256SUMS")
+source_x86_64=("${_release_url}/${_x86_archive}")
+source_aarch64=("${_release_url}/${_arm_archive}")
+noextract=("${_x86_archive}" "${_arm_archive}")
+# verify() checks the selected archive against the versioned upstream manifest.
+sha256sums=('SKIP')
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+_archive() {
+  printf 'chroma-%s-linux-%s-musl.tar.gz\n' "$_release" "$CARCH"
+}
+
+verify() {
+  local asset expected actual
+  asset=$(_archive)
+  expected=$(awk -v asset="$asset" '$2 == asset { n++; hash = $1 }
+    END { if (n != 1) exit 1; print hash }' "${SRCDEST:-$startdir}/$_manifest") || return 1
+  [[ $expected =~ ^[[:xdigit:]]{64}$ ]] || return 1
+  actual=$(sha256sum < "${SRCDEST:-$startdir}/$asset") || return 1
+  [[ ${actual%% *} == "${expected,,}" ]]
+}
+
+package() {
+  local asset
+  asset=$(_archive)
+  cd "$srcdir"
+  install -dm755 "$pkgdir/usr/bin" "$pkgdir/usr/share/licenses/$pkgname"
+  bsdtar -xOf "$asset" chroma > "$pkgdir/usr/bin/chroma"
+  chmod 0755 "$pkgdir/usr/bin/chroma"
+  bsdtar -xOf "$asset" LICENSE > "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

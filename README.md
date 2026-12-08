@@ -38,39 +38,51 @@ In this recording, Obsidian watches the active snippet. Kitty is refreshed throu
 
 ## Installation
 
-Build from source on Linux with Rust and Cargo 1.85 or newer and a C linker. On Arch Linux, the `rust` and `base-devel` packages provide the build tools.
+Chroma runs on Linux x86_64 and aarch64. The prebuilt binaries are statically linked with musl. Chroma runs in a terminal without Fieldnote Shell, Hyprland, Quickshell, or a graphical session.
 
-```sh
-git clone https://github.com/kuroki727/chroma.git
-cd chroma
-cargo install --locked --path . --root "$HOME/.local"
-"$HOME/.local/bin/chroma" --version
+```bash
+curl -fsSLO https://raw.githubusercontent.com/kuroki727/chroma/main/install.sh
+bash install.sh
+export PATH="$HOME/.local/bin:$PATH"
+chroma --help
 ```
 
-Add `$HOME/.local/bin` to your `PATH` for the examples below. Cargo may need network access to fetch build dependencies.
+The installer uses Bash, curl, a trusted CA bundle, tar, gzip, and standard shell utilities including `sha256sum`. It verifies the archive against the checksums in the selected GitHub release and installs into `~/.local/bin`. Run the same script to update, or use `bash install.sh --version v0.3.1` to select a version. If needed, add the PATH line to your shell startup file. [Release downloads](https://github.com/kuroki727/chroma/releases)
+
+To remove the binary and keep your configuration, palettes, and state:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/kuroki727/chroma/main/uninstall.sh
+bash uninstall.sh
+```
+
+### Cargo and distro packages
+
+If you have Rust, Cargo, and a C linker, install from this repository:
+
+```sh
+cargo install --locked --git https://github.com/kuroki727/chroma.git --tag v0.3.1 --root "$HOME/.local"
+```
+
+For a local checkout use `cargo install --locked --path . --root "$HOME/.local"`. Install from this Git repository to select the desktop color engine. The package named `chroma` on crates.io belongs to a different project.
+
+Arch users can build [`chroma-bin`](packaging/arch/chroma-bin/PKGBUILD) or [`chroma-desktop`](packaging/arch/chroma-desktop/PKGBUILD) with `makepkg`. The source package uses a distinct name because the AUR already has a package named `chroma`. Arch's binary recipe uses the upstream SHA256 manifest and requires a version of makepkg that supports `verify()`.
+
+For Void, download the checksummed `chroma-desktop-v*-void.template` recipe from the release and save it as `srcpkgs/chroma-desktop/template` in a `void-packages` checkout. Run `./xbps-src pkg chroma-desktop` after bootstrapping the build environment. Void's existing `chroma` syntax highlighter uses the same `/usr/bin/chroma` command, so the template declares a conflict. [Void template source](packaging/void/chroma-desktop/template) · [Void build instructions](https://github.com/void-linux/void-packages#quick-start)
 
 ## Quick start
 
-Create an isolated configuration, preview a palette, and generate a Kitty color file. The temporary directory contains the theme files and rollback state.
+Generate a Kitty color fragment in an isolated configuration. This also works on a headless machine, where you can inspect the resulting file directly.
 
 ```sh
 chroma_demo=$(mktemp -d)
 chroma --config-dir "$chroma_demo" init
-printf '[adapters.kitty]\nenabled = true\n' > "$chroma_demo/config.toml"
-chroma --config-dir "$chroma_demo" apply nord --dry-run
+chroma --config-dir "$chroma_demo" adapters enable kitty --desktop-dir "$chroma_demo"
 chroma --config-dir "$chroma_demo" apply nord --no-reload
-chroma --config-dir "$chroma_demo" current
 cat "$chroma_demo/generated/kitty.conf"
 ```
 
-Try a second preset and restore Nord.
-
-```sh
-chroma --config-dir "$chroma_demo" apply paper --no-reload
-chroma --config-dir "$chroma_demo" rollback --no-reload
-```
-
-To connect your desktop, run `chroma init` with your normal configuration, enable the adapters you want, and add the native imports described in the [desktop integration guide](docs/DESKTOP_INTEGRATION.md).
+For your regular configuration, run `chroma init`, then `chroma adapters enable kitty` and `chroma apply nord --dry-run`. Apply with `chroma apply nord`, then add the native import if you use Kitty. See the [desktop integration guide](docs/DESKTOP_INTEGRATION.md) for other applications and `chroma rollback --no-reload` to undo the last managed change.
 
 ## Palette modes
 

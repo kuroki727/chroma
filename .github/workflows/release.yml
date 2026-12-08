@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      TARGET: ${{ matrix.arch }}-unknown-linux-musl
+      ARCH: ${{ matrix.arch }}
+      RUSTFLAGS: -C linker=rust-lld -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.91.1'
+          targets: ${{ env.TARGET }}
+      - name: Check version and build
+        run: |
+          set -euo pipefail
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "chroma") | .version')
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "Tag $GITHUB_REF_NAME must match Cargo version v$version" >&2
+            exit 1
+          fi
+          cargo build --locked --release --target "$TARGET"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Smoke-test static binary
+        run: |
+          set -euo pipefail
+          binary="target/$TARGET/release/chroma"
+          readelf -h "$binary"
+          if readelf -l "$binary" | grep -F 'INTERP'; then exit 1; fi
+          if readelf -d "$binary" | grep -F '(NEEDED)'; then exit 1; fi
+          test "$("$binary" --version)" = "chroma $VERSION"
+          "$binary" desktop render --mode preset | "$binary" desktop validate
+          demo=$(mktemp -d)
+          "$binary" --config-dir "$demo" init
+          printf '[adapters.kitty]\nenabled = true\n' > "$demo/config.toml"
+          "$binary" --config-dir "$demo" apply nord --no-reload
+          test -s "$demo/generated/kitty.conf"
+          "$binary" --config-dir "$demo" rollback --no-reload
+          bash scripts/test-install.sh "$binary"
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p dist stage
+          install -m755 "target/$TARGET/release/chroma" stage/chroma
+          install -m644 LICENSE THIRD_PARTY_NOTICES.md stage/
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+            -C stage -cf - chroma LICENSE THIRD_PARTY_NOTICES.md |
+            gzip -n > "dist/chroma-v$VERSION-linux-$ARCH-musl.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chroma-linux-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chroma-linux-*
+          merge-multiple: true
+          path: dist
+      - name: Create checksums and render the Void package template
+        run: |
+          set -euo pipefail
+          (
+            cd dist
+            sha256sum "chroma-$GITHUB_REF_NAME-linux-x86_64-musl.tar.gz" \
+              "chroma-$GITHUB_REF_NAME-linux-aarch64-musl.tar.gz" > SHA256SUMS
+          )
+          source_archive=$(mktemp)
+          curl --fail --silent --show-error --location \
+            "https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/$GITHUB_REF_NAME.tar.gz" \
+            --output "$source_archive"
+          checksum=$(sha256sum < "$source_archive")
+          version=${GITHUB_REF_NAME#v}
+          sed -e "s/^version=.*/version=$version/" \
+            -e "s/@SOURCE_SHA256@/${checksum%% *}/" \
+            packaging/void/chroma-desktop/template > "dist/chroma-desktop-$GITHUB_REF_NAME-void.template"
+      - name: Publish release
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --title "Chroma $GITHUB_REF_NAME" dist/*
