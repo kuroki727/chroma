@@ -13,8 +13,8 @@ Hyprland.
 ## Generate and apply
 
 1. Enable **Telegram Desktop · On** in Fieldnote **Appearance → Integrations**.
-2. Leave **Sync chat wallpaper · On** to use the current desktop wallpaper.
-   Select **Copy Telegram theme path**.
+2. Under **Telegram Desktop**, leave **Sync chat wallpaper · On** to use the
+   current desktop wallpaper. Select **Copy Telegram theme path**.
 3. In Telegram Desktop, open **Settings → Chat Settings → Chat wallpaper →
    Choose from file**. Paste the path and select **Keep Changes** in
    Telegram's preview. Keep the local file selected for automatic updates.
@@ -66,8 +66,9 @@ background transitions. If a client version or filesystem misses a live update,
 use **Choose from file** again.
 
 Telegram has no supported external command to select or restore the active
-theme. Turning off the integration stops future writes. To switch away from
-Chroma, select another theme in Telegram's Chat Settings. Chroma only writes to
+theme. Turning off the integration stops color and wallpaper updates and
+hides its nested controls. Fieldnote remembers the wallpaper setting for the
+next time the integration is enabled. To switch away from Chroma, select another theme in Telegram's Chat Settings. Chroma only writes to
 its own configuration and state directories.
 
 See the [Telegram theme loader](https://github.com/telegramdesktop/tdesktop/blob/v7.4.7/Telegram/SourceFiles/window/themes/window_theme.cpp)
