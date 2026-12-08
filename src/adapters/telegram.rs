@@ -1,4 +1,4 @@
-use super::{reload, semantic::SemanticPalette};
+use super::{reload, semantic::SemanticPalette, telegram_wallpaper};
 use crate::{
     Context, Result,
     config::{Config, Paths},
@@ -6,7 +6,7 @@ use crate::{
     ensure,
     safe_fs::{Dir, Snapshot},
 };
-use std::fmt::Write;
+use std::{fmt::Write as _, io::Write as _, path::PathBuf};
 
 const THEME: &str = "generated/telegram/chroma.tdesktop-theme";
 const PALETTE: &str = include_str!("../../templates/telegram.palette");
@@ -16,7 +16,11 @@ pub enum Command {
     /// Check for an installed Telegram Desktop executable.
     Status,
     /// Generate a local theme from the semantic palette on stdin.
-    Apply,
+    Apply {
+        /// Include a local PNG, JPEG or WebP as the chat wallpaper.
+        #[arg(long)]
+        wallpaper: Option<PathBuf>,
+    },
     /// Restore the previous generated theme file.
     Rollback,
 }
@@ -57,10 +61,6 @@ pub fn run(mut paths: Paths, command: Command) -> Result<()> {
 
     let palette = SemanticPalette::read()?;
     let history = palette.history_palette()?;
-    let after = Snapshot {
-        mode: 0o600,
-        bytes: theme(&palette)?,
-    };
     let state_dir = Dir::open(&paths.state, true)?;
     let _lock = state_dir.lock()?;
     let state = State::load(&paths.state)?;
@@ -87,6 +87,28 @@ pub fn run(mut paths: Paths, command: Command) -> Result<()> {
         before.is_none() || before.as_ref() == managed,
         "existing unmanaged or edited Telegram theme"
     );
+    let mut colors = theme(&palette)?;
+    let bytes = match command {
+        Command::Apply {
+            wallpaper: Some(wallpaper),
+        } => {
+            // Keep service labels legible against either a bright or dark image.
+            for (key, role) in [
+                ("msgServiceFg", "foreground"),
+                ("msgServiceBg", "surface"),
+                ("msgServiceBgSelected", "surfaceElevated"),
+            ] {
+                writeln!(colors, "{key}: {};", palette.color(role)?)?;
+            }
+            telegram_wallpaper::package(
+                &colors,
+                &wallpaper,
+                before.as_ref().map(|snapshot| snapshot.bytes.as_slice()),
+            )?
+        }
+        _ => colors,
+    };
+    let after = Snapshot { mode: 0o600, bytes };
     if before.as_ref() == Some(&after) {
         return Ok(());
     }

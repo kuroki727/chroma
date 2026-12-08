@@ -818,5 +818,5 @@ live refresh, rollback, and Git migration.
 ## Telegram Desktop integration
 
 Chroma generates a local Telegram Desktop theme from all four desktop palette
-modes. See the [Telegram Desktop guide](docs/TELEGRAM.md) for Fieldnote setup,
+modes and can embed the desktop wallpaper. See the [Telegram Desktop guide](docs/TELEGRAM.md) for Fieldnote setup,
 local import, updates and rollback.

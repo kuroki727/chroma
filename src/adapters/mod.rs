@@ -3,6 +3,7 @@ pub mod discovery;
 pub mod reload;
 pub mod setup;
 pub mod telegram;
+mod telegram_wallpaper;
 pub mod template;
 
 use crate::{
