@@ -799,3 +799,10 @@ Choose **btop · On** to apply the current Chroma palette and follow future
 palette changes. Choose **btop · Off** to stop synchronization. Chroma writes
 `~/.config/btop/themes/chroma.theme` by default and records changes for rollback.
 See the [btop integration guide](docs/BTOP.md) for CLI usage and recovery.
+
+## Obsidian integration
+
+Chroma can apply desktop palettes to a local Obsidian vault through a color-only
+CSS snippet. Fieldnote Shell exposes the switch under **Appearance → Integrations**.
+See the [Obsidian integration guide](docs/OBSIDIAN.md) for local configuration,
+live refresh, rollback, and Git migration.

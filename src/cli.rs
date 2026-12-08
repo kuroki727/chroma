@@ -30,6 +30,11 @@ pub enum Commands {
         #[command(subcommand)]
         command: adapters::btop::Command,
     },
+    /// Manage the local Obsidian CSS snippet.
+    Obsidian {
+        #[command(subcommand)]
+        command: adapters::obsidian::Command,
+    },
     /// Produce a versioned semantic palette for desktop shells.
     Desktop(crate::desktop::Args),
     /// Opt-in wallpaper hook and synchronization controls. Never changes wallpaper.
@@ -145,8 +150,14 @@ pub fn run(cli: Cli) -> Result<()> {
     let isolated = cli.config_dir.is_some();
     let paths = Paths::discover(cli.config_dir, cli.state_dir)?;
     if let Commands::Btop { command } = cli.command {
-        crate::ensure!(!isolated, "use XDG_CONFIG_HOME to isolate btop configuration");
+        crate::ensure!(
+            !isolated,
+            "use XDG_CONFIG_HOME to isolate btop configuration"
+        );
         return adapters::btop::run(paths, command);
+    }
+    if let Commands::Obsidian { command } = cli.command {
+        return adapters::obsidian::run(paths, command);
     }
     if let Commands::Desktop(args) = cli.command {
         return crate::desktop::run(&paths, args);
@@ -263,7 +274,10 @@ pub fn run(cli: Cli) -> Result<()> {
         Commands::Wallpaper { .. } | Commands::Integrate { .. } | Commands::Adapters { .. } => {
             unreachable!()
         }
-        Commands::Init | Commands::Desktop(_) | Commands::Btop { .. } => unreachable!(),
+        Commands::Init
+        | Commands::Desktop(_)
+        | Commands::Btop { .. }
+        | Commands::Obsidian { .. } => unreachable!(),
         Commands::List { names_only } => {
             for (id, palette) in palette::list(&paths.config)? {
                 if names_only {

@@ -1,13 +1,12 @@
+use super::semantic::SemanticPalette;
 use crate::{
-    Context, Result,
+    Result,
     config::{Config, Paths},
     engine::{Entry, State, apply, rollback},
     ensure,
-    palette::{Colors, Palette, colors::Color},
     safe_fs::{Dir, Snapshot},
 };
-use serde::Deserialize;
-use std::{collections::BTreeMap, fmt::Write, io::Read};
+use std::fmt::Write;
 
 #[derive(Debug, clap::Subcommand)]
 pub enum Command {
@@ -17,21 +16,7 @@ pub enum Command {
     Rollback,
 }
 
-#[derive(Deserialize)]
-struct SemanticPalette {
-    version: u32,
-    name: String,
-    colors: BTreeMap<String, Color>,
-}
-
 impl SemanticPalette {
-    fn color(&self, role: &str) -> Result<Color> {
-        self.colors
-            .get(role)
-            .copied()
-            .with_context(|| format!("missing role {role}"))
-    }
-
     fn theme(&self) -> Result<String> {
         let mut theme = String::new();
         let mut set = |key: &str, role| -> Result<()> {
@@ -80,27 +65,6 @@ impl SemanticPalette {
         }
         Ok(theme)
     }
-
-    fn history_palette(&self) -> Result<Palette> {
-        Ok(Palette {
-            name: self.name.clone(),
-            author: None,
-            colors: Colors {
-                background: self.color("background")?,
-                surface: self.color("surface")?,
-                surface_alt: self.color("surfaceAlt")?,
-                border: self.color("border")?,
-                foreground: self.color("foreground")?,
-                muted: self.color("foregroundMuted")?,
-                primary: self.color("accent")?,
-                secondary: self.color("accentSecondary")?,
-                error: self.color("error")?,
-                warning: self.color("warning")?,
-                success: self.color("success")?,
-            },
-            ansi: BTreeMap::new(),
-        })
-    }
 }
 
 fn select_theme(config: &str) -> String {
@@ -146,11 +110,7 @@ pub fn run(mut paths: Paths, command: Command) -> Result<()> {
     if matches!(command, Command::Rollback) {
         return rollback::rollback(&paths, &config, true);
     }
-    let mut bytes = Vec::new();
-    std::io::stdin().take(65_537).read_to_end(&mut bytes)?;
-    ensure!(bytes.len() <= 65_536, "desktop palette exceeds 64 KiB");
-    let palette: SemanticPalette = serde_json::from_slice(&bytes)?;
-    ensure!(palette.version == 1, "unsupported desktop palette version");
+    let palette = SemanticPalette::read()?;
     let theme = palette.theme()?;
     let history = palette.history_palette()?;
     let root = paths.xdg_config.join("btop");

@@ -166,3 +166,6 @@ pub fn render(name: &str, adapter: &Adapter, paths: &Paths, palette: &Palette) -
         inputs,
     })
 }
+
+pub mod obsidian;
+mod semantic;
