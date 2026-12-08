@@ -11,6 +11,7 @@ use std::fmt::Write;
 #[derive(Debug, clap::Subcommand)]
 pub enum Command {
     /// Apply a versioned semantic palette read from stdin.
+    /// Running btop instances require a manual reload.
     Apply,
     /// Restore the previous theme and theme selection.
     Rollback,

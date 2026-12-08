@@ -798,7 +798,8 @@ Fieldnote Shell synchronizes btop through **Appearance → Integrations**.
 Choose **btop · On** to apply the current Chroma palette and follow future
 palette changes. Choose **btop · Off** to stop synchronization. Chroma writes
 `~/.config/btop/themes/chroma.theme` by default and records changes for rollback.
-See the [btop integration guide](docs/BTOP.md) for CLI usage and recovery.
+Running btop instances require a manual reload. See the [btop integration
+guide](docs/BTOP.md) for the reload limitation, CLI usage, and recovery.
 
 ## Obsidian integration
 
