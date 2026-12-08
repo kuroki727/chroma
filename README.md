@@ -44,6 +44,13 @@ Ensure `$HOME/.local/bin` is on PATH. Chroma is not currently published to crate
 or packaged in an official Arch repository. Cargo needs network access for the
 first dependency download; the compiled program has no network operations.
 
+## Fieldnote Shell integrations
+
+Chroma supports [btop](docs/BTOP.md), [Obsidian](docs/OBSIDIAN.md), and
+[Telegram Desktop](docs/TELEGRAM.md) through Fieldnote Shell. To activate the
+generated Telegram theme, open **Settings → Chat Settings → Chat wallpaper →
+Choose from file** in Telegram Desktop and confirm **Keep Changes**.
+
 ## Discover and enable adapters
 
 ```sh

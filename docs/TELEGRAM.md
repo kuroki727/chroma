@@ -6,6 +6,9 @@ The theme covers the main surfaces, chat list and folders, message bubbles and
 composer, links, unread badges, scrollbars, menus and dialogs. Telegram supplies
 defaults for other roles and manages the chat wallpaper.
 
+A user verified the integration on Telegram Desktop 7.4.7 on Arch Linux with
+Hyprland.
+
 ## Generate and apply
 
 1. Enable **Telegram Desktop · On** in Fieldnote **Appearance → Integrations**.
