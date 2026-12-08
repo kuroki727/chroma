@@ -35,6 +35,11 @@ pub enum Commands {
         #[command(subcommand)]
         command: adapters::obsidian::Command,
     },
+    /// Manage the local Telegram Desktop theme file.
+    Telegram {
+        #[command(subcommand)]
+        command: adapters::telegram::Command,
+    },
     /// Produce a versioned semantic palette for desktop shells.
     Desktop(crate::desktop::Args),
     /// Opt-in wallpaper hook and synchronization controls. Never changes wallpaper.
@@ -159,6 +164,9 @@ pub fn run(cli: Cli) -> Result<()> {
     if let Commands::Obsidian { command } = cli.command {
         return adapters::obsidian::run(paths, command);
     }
+    if let Commands::Telegram { command } = cli.command {
+        return adapters::telegram::run(paths, command);
+    }
     if let Commands::Desktop(args) = cli.command {
         return crate::desktop::run(&paths, args);
     }
@@ -277,7 +285,8 @@ pub fn run(cli: Cli) -> Result<()> {
         Commands::Init
         | Commands::Desktop(_)
         | Commands::Btop { .. }
-        | Commands::Obsidian { .. } => unreachable!(),
+        | Commands::Obsidian { .. }
+        | Commands::Telegram { .. } => unreachable!(),
         Commands::List { names_only } => {
             for (id, palette) in palette::list(&paths.config)? {
                 if names_only {

@@ -807,3 +807,9 @@ Chroma can apply desktop palettes to a local Obsidian vault through a color-only
 CSS snippet. Fieldnote Shell exposes the switch under **Appearance → Integrations**.
 See the [Obsidian integration guide](docs/OBSIDIAN.md) for local configuration,
 live refresh, rollback, and Git migration.
+
+## Telegram Desktop integration
+
+Chroma generates a local Telegram Desktop theme from all four desktop palette
+modes. See the [Telegram Desktop guide](docs/TELEGRAM.md) for Fieldnote setup,
+local import, updates and rollback.
