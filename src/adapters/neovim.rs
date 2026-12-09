@@ -60,12 +60,10 @@ fn render() -> Result<(Palette, serde_json::Value)> {
         .map(|&role| Ok((role, palette.color(role)?)))
         .collect::<Result<BTreeMap<_, _>>>()?;
     let history = palette.history_palette()?;
-    Ok((
-        history,
-        serde_json::json!({
-            "version": 1, "enabled": true, "colors": colors, "ansi": ansi
-        }),
-    ))
+    let document = serde_json::json!({
+        "version": 1, "enabled": true, "name": history.name, "colors": colors, "ansi": ansi
+    });
+    Ok((history, document))
 }
 
 pub fn run(mut paths: Paths, command: Command) -> Result<()> {

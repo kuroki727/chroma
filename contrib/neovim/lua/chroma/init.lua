@@ -124,6 +124,12 @@ function M.setup(opts)
   refresh()
 end
 
+---Display name of the palette currently shown by the Chroma colorscheme.
+function M.name()
+  if vim.g.colors_name ~= 'chroma' or not palette then return nil end
+  return type(palette.name) == 'string' and palette.name or nil
+end
+
 function M.colors()
   assert(palette, 'Chroma has no active palette; enable the integration first')
   require('chroma.highlights').apply(palette)

@@ -98,6 +98,7 @@ fn generates_valid_palette_and_journals_disable_and_rollback() {
         generated["colors"]["background"],
         expected["colors"]["background"]
     );
+    assert_eq!(generated["name"], expected["name"]);
     assert_eq!(generated["ansi"], expected["ansi"]);
     assert_eq!(generated["enabled"], true);
     ok(run(root, &apply, Some(&dark)));
