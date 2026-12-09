@@ -19,6 +19,7 @@ Recorded on a ThinkPad T480 in Hyprland with Fieldnote Shell. The dark desktop u
 | Integration | Activation and updates |
 | --- | --- |
 | Kitty | Include the generated config and reload Kitty's configuration. Fieldnote Shell writes an optional Kitty fragment. Use Kitty's config reload or remote control to update an open terminal. |
+| Neovim | Apply the Chroma colorscheme live in each configured editor instance. [Setup](docs/NEOVIM.md) |
 | btop | Apply the generated theme and selection. Press **Ctrl+R** in btop 1.4.8 to reload it in place. [Setup](docs/BTOP.md) |
 | Obsidian | Apply a local CSS snippet. Open vault windows watch an already enabled snippet for color changes. [Setup](docs/OBSIDIAN.md) |
 | Telegram Desktop | Import the generated local theme once. Telegram Desktop 7.4.7 can watch the selected theme file for updates. The theme can also embed a chat wallpaper. [Setup](docs/TELEGRAM.md) |

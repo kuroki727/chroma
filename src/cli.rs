@@ -40,6 +40,11 @@ pub enum Commands {
         #[command(subcommand)]
         command: adapters::telegram::Command,
     },
+    /// Manage the Neovim palette watched by the Chroma colorscheme.
+    Neovim {
+        #[command(subcommand)]
+        command: adapters::neovim::Command,
+    },
     /// Produce a versioned semantic palette for desktop shells.
     Desktop(crate::desktop::Args),
     /// Opt-in wallpaper hook and synchronization controls. Never changes wallpaper.
@@ -167,6 +172,9 @@ pub fn run(cli: Cli) -> Result<()> {
     if let Commands::Telegram { command } = cli.command {
         return adapters::telegram::run(paths, command);
     }
+    if let Commands::Neovim { command } = cli.command {
+        return adapters::neovim::run(paths, command);
+    }
     if let Commands::Desktop(args) = cli.command {
         return crate::desktop::run(&paths, args);
     }
@@ -286,7 +294,8 @@ pub fn run(cli: Cli) -> Result<()> {
         | Commands::Desktop(_)
         | Commands::Btop { .. }
         | Commands::Obsidian { .. }
-        | Commands::Telegram { .. } => unreachable!(),
+        | Commands::Telegram { .. }
+        | Commands::Neovim { .. } => unreachable!(),
         Commands::List { names_only } => {
             for (id, palette) in palette::list(&paths.config)? {
                 if names_only {

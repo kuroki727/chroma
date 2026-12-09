@@ -7,17 +7,14 @@ use std::{collections::BTreeMap, io::Read};
 
 #[derive(Deserialize)]
 pub(super) struct SemanticPalette {
-    version: u32,
+    pub(super) version: u32,
     name: String,
     colors: BTreeMap<String, Color>,
 }
 
 impl SemanticPalette {
     pub(super) fn read() -> Result<Self> {
-        let mut bytes = Vec::new();
-        std::io::stdin().take(65_537).read_to_end(&mut bytes)?;
-        ensure!(bytes.len() <= 65_536, "desktop palette exceeds 64 KiB");
-        let palette: Self = serde_json::from_slice(&bytes)?;
+        let palette: Self = read_document()?;
         ensure!(palette.version == 1, "unsupported desktop palette version");
         Ok(palette)
     }
@@ -49,4 +46,11 @@ impl SemanticPalette {
             ansi: BTreeMap::new(),
         })
     }
+}
+
+pub(super) fn read_document<T: serde::de::DeserializeOwned>() -> Result<T> {
+    let mut bytes = Vec::new();
+    std::io::stdin().take(65_537).read_to_end(&mut bytes)?;
+    ensure!(bytes.len() <= 65_536, "desktop palette exceeds 64 KiB");
+    Ok(serde_json::from_slice(&bytes)?)
 }

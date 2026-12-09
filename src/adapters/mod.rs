@@ -1,5 +1,6 @@
 pub mod btop;
 pub mod discovery;
+pub mod neovim;
 pub mod reload;
 pub mod setup;
 pub mod telegram;
