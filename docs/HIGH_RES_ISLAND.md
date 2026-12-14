@@ -82,7 +82,7 @@ Adam7 PNG sample equivalence.
 
 ## Island architecture and live activation
 
-Actual source inspected: `/home/kuroki/Projects/island`, an unversioned local
+Actual source inspected: `/home/example/Projects/island`, an unversioned local
 tree, unchanged by this work. The local source-tree and installed Island
 binaries both have SHA256
 `930ffcdd06654bfe4e062d19da49a8a79506796a161636793cebe6de45c43349`.
@@ -118,14 +118,14 @@ auto_reload = true
 # ~/.config/chroma/adapters/desktop-island.toml
 enabled = true
 desktop = "island"
-config_path = "/home/kuroki/.config/island/style.css"
+config_path = "/home/example/.config/island/style.css"
 output = "generated/desktop-island.css"
 island_readable = true
-reload = ["/home/kuroki/.local/bin/island", "ctl", "reload"]
+reload = ["/home/example/.local/bin/island", "ctl", "reload"]
 ```
 
 ```kdl
-spawn-at-startup "/home/kuroki/.local/bin/island" "-s" "/home/kuroki/.config/chroma/generated/desktop-island.css"
+spawn-at-startup "/home/example/.local/bin/island" "-s" "/home/example/.config/chroma/generated/desktop-island.css"
 ```
 
 The existing no-argument PID 770 was stopped gracefully and allowed to exit
@@ -144,7 +144,7 @@ border width. This verifies startup/IPC/files programmatically, **not physical
 visual appearance**. No live high-resolution wallpaper switch is claimed.
 
 Private backup, retained under the ignored worktree-local directory:
-`/home/kuroki/Projects/chroma/local/island-integration/local/high-resolution/live-backup-20261119-085510`.
+`/home/example/Projects/chroma/local/island-integration/local/high-resolution/live-backup-20261119-085510`.
 It contains original Chroma configuration/state/binary, Niri configuration and
 Island configuration. Do not blindly restore an old state snapshot after later
 transactions; use Chroma rollback for generated palette changes.
@@ -216,13 +216,13 @@ no live T470 configuration or process was changed by merge preparation.
 ## Exact T470 verification commands
 
 ```sh
-cd /home/kuroki/Projects/chroma/local/island-integration
+cd /home/example/Projects/chroma/local/island-integration
 cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 cargo build --release --locked
 
-c++ -std=c++17 -I /home/kuroki/Projects/island scripts/check-island-parser.cpp -o /tmp/chroma-check-island
+c++ -std=c++17 -I /home/example/Projects/island scripts/check-island-parser.cpp -o /tmp/chroma-check-island
 /tmp/chroma-check-island "$HOME/.config/chroma/generated/desktop-island.css" --dump
 python3 scripts/check-wallpaper-island.py target/release/chroma /tmp/chroma-check-island "$HOME/.local/bin/island"
 

@@ -155,7 +155,7 @@ after a deliberate `--no-reload`, perform any desired reload explicitly.
 
 ### C++ Island
 
-Read-only checks of `/home/kuroki/Projects/island/main.cpp` and `config.hpp`
+Read-only checks of `/home/example/Projects/island/main.cpp` and `config.hpp`
 confirmed a C++ application with literal `.flash`, `.dnd`, `.tile` and `.tile-on`
 selectors. It is independent of Quickshell. The existing `desktop = "island"`
 renderer handles those supported selectors using literal colors. It introduces
@@ -277,7 +277,7 @@ invalid templates/Niri, failed reload restoration, SIGKILL with durable recovery
 conflicting edits and queue symlink refusal. Existing writer fault tests continue
 to cover failure after the first, second and third actual output replacement.
 
-Real input: `/home/kuroki/Pictures/wallpapers/foggy_forest.jpg`, SHA256
+Real input: `/home/example/Pictures/wallpapers/foggy_forest.jpg`, SHA256
 `c8bff4db842c59b882fae179170af89f75fc044651edadf754333b2278027ce5`.
 One release apply with debounce/reloads disabled, including built-in Niri/Fuzzel
 checks, took 0.339 seconds. This is one smoke observation, not a latency guarantee.

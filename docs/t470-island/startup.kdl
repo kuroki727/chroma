@@ -1,1 +1,1 @@
-spawn-at-startup "/home/kuroki/.local/bin/island" "-s" "/home/kuroki/.config/chroma/generated/desktop-island.css"
+spawn-at-startup "/home/example/.local/bin/island" "-s" "/home/example/.config/chroma/generated/desktop-island.css"

@@ -36,8 +36,8 @@ with tempfile.TemporaryDirectory(prefix="chroma-island-native-") as temp:
         p=review/path;p.write_bytes(data);p.chmod(mode);return p
     native=save('checker',Path(checker).read_bytes(),0o700);css_path=save('profile.css',css)
     updated=original+b'island_readable=true\n';save('adapter/original',original);save('adapter/candidate',updated)
-    niri=base/'niri/config.kdl';niri.parent.mkdir();oldn=b'spawn-at-startup "/home/kuroki/.local/bin/island"\n';niri.write_bytes(oldn);niri.chmod(0o644)
-    newn=oldn.rstrip()+b' "-s" "/home/kuroki/.config/chroma/generated/desktop-island.css"\n';save('startup/original',oldn);save('startup/candidate',newn)
+    niri=base/'niri/config.kdl';niri.parent.mkdir();oldn=f'spawn-at-startup "{Path.home()}/.local/bin/island"\n'.encode();niri.write_bytes(oldn);niri.chmod(0o644)
+    newn=oldn.rstrip()+f' "-s" "{Path.home()}/.config/chroma/generated/desktop-island.css"\n'.encode();save('startup/original',oldn);save('startup/candidate',newn)
     guards=[source,niri,generated,config/'config.toml',state/'state.toml',*list((state/'transactions').iterdir())]
     plan={'version':1,'kind':'adapter','active':str(adapter),'original':guard.metadata(adapter),'candidate_sha256':guard.digest(updated),'guards':{str(p):guard.metadata(p) for p in guards},'checker':str(native),'checker_sha256':guard.digest(native.read_bytes()),'css_candidate':str(css_path),'css_sha256':guard.digest(css),'generated':str(generated),'state':str(state/'state.toml'),'old_head':old_head,'startup_dir':str(review/'startup'),'startup_active':str(niri),'startup_candidate_sha256':guard.digest(newn)}
     manifest=save('adapter/manifest.json',json.dumps(plan).encode());pin=guard.digest(manifest.read_bytes())

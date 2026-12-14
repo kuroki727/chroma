@@ -1,6 +1,6 @@
 # Template file for 'chroma-desktop'
 pkgname=chroma-desktop
-version=0.3.1
+version=0.4.0
 revision=1
 build_style=cargo
 archs="x86_64* aarch64*"

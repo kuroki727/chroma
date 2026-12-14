@@ -11,18 +11,18 @@ explicit approval; generation and startup wiring are separate approval gates.
 
 ## Actual architecture
 
-The inspected source tree is `/home/kuroki/Projects/island`. It is **not a Git
+The inspected source tree is `/home/example/Projects/island`. It is **not a Git
 checkout**; no origin or source commit can be established. Its local `island`
-binary matches `/home/kuroki/.local/bin/island` and running PID 775, SHA256
+binary matches `/home/example/.local/bin/island` and running PID 775, SHA256
 `930ffcdd06654bfe4e062d19da49a8a79506796a161636793cebe6de45c43349`.
 The source files are snapshotted by hash; compiling the offline checker writes
 only inside this Chroma worktree. No Island repository was modified or pushed.
 
-The running arguments are `/home/kuroki/.local/bin/island` with no overrides.
+The running arguments are `/home/example/.local/bin/island` with no overrides.
 `config.hpp` resolves XDG_CONFIG_HOME, otherwise HOME/.config/island, then loads
 embedded configuration/style defaults, user JSONC, and **one** user stylesheet.
-Actual files are `/home/kuroki/.config/island/config.jsonc` and
-`/home/kuroki/.config/island/style.css`. Missing files silently retain defaults.
+Actual files are `/home/example/.config/island/config.jsonc` and
+`/home/example/.config/island/style.css`. Missing files silently retain defaults.
 Chroma's opt-in adapter instead refuses a missing source.
 
 The parser is a small literal C++ parser, not GTK, browser CSS, QML or Quickshell:
@@ -68,7 +68,7 @@ island_readable = true
 ```
 
 The flag is accepted only with `desktop = "island"`. It uses a self-contained
-generated stylesheet at `/home/kuroki/.config/chroma/generated/desktop-island.css`.
+generated stylesheet at `/home/example/.config/chroma/generated/desktop-island.css`.
 Legacy Island rendering, CLI syntax, palette definitions and transaction formats
 are unchanged. This option requires a binary containing this PR; older binaries
 reject the unknown option rather than silently ignoring the profile.
@@ -133,10 +133,10 @@ Python guard suite: **12 passed, 0 skipped**, added to CI.
 Native checker compilation and reproduction:
 
 ```sh
-c++ -std=c++17 -I /home/kuroki/Projects/island scripts/check-island-parser.cpp -o local/check-island
+c++ -std=c++17 -I /home/example/Projects/island scripts/check-island-parser.cpp -o local/check-island
 cargo build --release --locked --example island_candidate
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate-island-review.py \
-  local/check-island /home/kuroki/.config/island/style.css \
+  local/check-island /home/example/.config/island/style.css \
   docs/t470-island/boats-preview.css docs/t470-island/rustwood.css
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-island-candidate.py
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-island-native.py \
@@ -159,7 +159,7 @@ missing CSS, parser failure, and refusal to prepare startup before generation.
 
 ## Private review and future approval sequence
 
-Worktree: `/home/kuroki/Projects/chroma/local/island-integration`, branch
+Worktree: `/home/example/Projects/chroma/local/island-integration`, branch
 `feat/t470-island-integration`, based on stable main
 `54ebaba3e8da8b1432e1bcf31d8630cafe392480`. PRs #4–#7 are not incorporated or
 changed. Before **live generation**, separately review a compatible binary that
@@ -167,7 +167,7 @@ also retains the audited PR #4 transaction fixes; do not substitute this main-ba
 development binary for the audited live writer. No binary upgrade is authorized
 or performed by this preparation task.
 
-Private root: `/home/kuroki/Projects/chroma/local/island-integration/local/review`,
+Private root: `/home/example/Projects/chroma/local/island-integration/local/review`,
 0700. It contains original Island JSON/CSS, adapter and Niri originals/candidates,
 diffs, native reports and pinned executable checker/renderer copies. Data files
 are 0600, executables 0700, owner 1000:1000. Backups remain ignored by Git.
@@ -193,8 +193,8 @@ Boats stylesheet SHA256:
 4. Install the startup candidate with its new approved hash. Its sole edit is:
 
 ```diff
--spawn-at-startup "/home/kuroki/.local/bin/island"
-+spawn-at-startup "/home/kuroki/.local/bin/island" "-s" "/home/kuroki/.config/chroma/generated/desktop-island.css"
+-spawn-at-startup "/home/example/.local/bin/island"
++spawn-at-startup "/home/example/.local/bin/island" "-s" "/home/example/.config/chroma/generated/desktop-island.css"
 ```
 
 Niri reparses its config automatically, but spawn-at-startup does not execute on
@@ -208,8 +208,8 @@ automatic reload command or watcher is enabled by this candidate.
 Prepared commands, **installation/reversal not executed against live paths**:
 
 ```sh
-cd /home/kuroki/Projects/chroma/local/island-integration
-ISLAND_REVIEW=/home/kuroki/Projects/chroma/local/island-integration/local/review
+cd /home/example/Projects/chroma/local/island-integration
+ISLAND_REVIEW=/home/example/Projects/chroma/local/island-integration/local/review
 ISLAND_MANIFEST=4b62b82340a542042c6d5e1c3bc7df4a60e2439eaae96c5f56cb88c81f3b8bde
 python3 scripts/island-candidate.py check --review-dir "$ISLAND_REVIEW/adapter" --manifest-sha256 "$ISLAND_MANIFEST"
 # Separate adapter-install approval required:

@@ -98,8 +98,8 @@ def run(action, review, manifest_sha256):
             new = tomllib.loads(candidate.decode())
             require(not old.get("island_readable", False) and new == dict(old, island_readable=True) and new.get("desktop") == "island", "unexpected adapter changes")
         else:
-            line = b'spawn-at-startup "/home/kuroki/.local/bin/island"'
-            updated = line + b' "-s" "/home/kuroki/.config/chroma/generated/desktop-island.css"'
+            line = f'spawn-at-startup "{Path.home()}/.local/bin/island"'.encode()
+            updated = line + f' "-s" "{Path.home()}/.config/chroma/generated/desktop-island.css"'.encode()
             require(original.count(line) == 1 and candidate == original.replace(line, updated, 1), "unexpected startup changes")
         mode = plan["original"]["mode"]
         require(mode & 0o022 == 0 and mode & 0o7000 == 0, "unsafe original mode")

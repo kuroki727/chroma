@@ -173,8 +173,8 @@ class CandidateSafety(unittest.TestCase):
         self.plan.update(startup_dir=str(self.root / "startup"), startup_active=str(self.root / "niri/config.kdl"),
                          generated=str(self.dependency), state=str(self.root / "state/state.toml"), old_head="tx-1-1")
         directory=Path(self.plan["startup_dir"]);directory.mkdir(mode=0o700)
-        original=b'spawn-at-startup "/home/kuroki/.local/bin/island"\n'
-        updated=original.rstrip()+b' "-s" "/home/kuroki/.config/chroma/generated/desktop-island.css"\n'
+        original=f'spawn-at-startup "{Path.home()}/.local/bin/island"\n'.encode()
+        updated=original.rstrip()+f' "-s" "{Path.home()}/.config/chroma/generated/desktop-island.css"\n'.encode()
         active=Path(self.plan["startup_active"]);active.parent.mkdir();active.write_bytes(original)
         for name,value in (("original",original),("candidate",updated)):
             (directory/name).write_bytes(value);(directory/name).chmod(0o600)

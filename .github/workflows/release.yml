@@ -92,11 +92,6 @@ jobs:
       - name: Create checksums and render the Void package template
         run: |
           set -euo pipefail
-          (
-            cd dist
-            sha256sum "chroma-$GITHUB_REF_NAME-linux-x86_64-musl.tar.gz" \
-              "chroma-$GITHUB_REF_NAME-linux-aarch64-musl.tar.gz" > SHA256SUMS
-          )
           source_archive=$(mktemp)
           curl --fail --silent --show-error --location \
             "https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/$GITHUB_REF_NAME.tar.gz" \
@@ -106,7 +101,14 @@ jobs:
           sed -e "s/^version=.*/version=$version/" \
             -e "s/@SOURCE_SHA256@/${checksum%% *}/" \
             packaging/void/chroma-desktop/template > "dist/chroma-desktop-$GITHUB_REF_NAME-void.template"
+          (cd dist && sha256sum -- *.tar.gz *.template > SHA256SUMS)
       - name: Publish release
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          awk -v heading="## ${GITHUB_REF_NAME#v}" '
+            $0 == heading { found=1; next }
+            /^## / && found { exit }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md > release-notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file release-notes.md \
             --title "Chroma $GITHUB_REF_NAME" dist/*

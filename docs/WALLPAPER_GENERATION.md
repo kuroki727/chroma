@@ -81,7 +81,7 @@ invented green or purple secondaries.
 ## Actual T470 wallpaper
 
 A read-only `awww query` confirmed eDP-1 displaying
-`/home/kuroki/Pictures/wallpapers/foggy_forest.jpg` (5120×2880). Image SHA256:
+`/home/example/Pictures/wallpapers/foggy_forest.jpg` (5120×2880). Image SHA256:
 `c8bff4db842c59b882fae179170af89f75fc044651edadf754333b2278027ce5`.
 The daemon, image and desktop configurations were not modified. The image itself
 is not redistributed here. Extraction describes the complete image, not an
@@ -176,7 +176,7 @@ CLI (no init, apply, reload or active-config access):
 ```sh
 cargo build --release --locked
 preview_dir="$(mktemp -d /tmp/chroma-wallpaper-preview-XXXXXX)"
-./target/release/chroma --config-dir "$preview_dir" generate   /home/kuroki/Pictures/wallpapers/foggy_forest.jpg   --mode dark --id foggy-forest-dark --name 'Foggy Forest'
+./target/release/chroma --config-dir "$preview_dir" generate   /home/example/Pictures/wallpapers/foggy_forest.jpg   --mode dark --id foggy-forest-dark --name 'Foggy Forest'
 ./target/release/chroma --config-dir "$preview_dir" validate foggy-forest-dark
 cat "$preview_dir/palettes/foggy-forest-dark.toml"
 ```
@@ -186,7 +186,7 @@ activation. To reproduce fixtures, representative reports, semantic/ANSI preview
 contrast measurements and rendered adapter samples in a new/empty directory:
 
 ```sh
-cargo run --locked --example wallpaper_quality -- /tmp/chroma-wallpaper-report-NEW   /home/kuroki/Pictures/wallpapers/foggy_forest.jpg
+cargo run --locked --example wallpaper_quality -- /tmp/chroma-wallpaper-report-NEW   /home/example/Pictures/wallpapers/foggy_forest.jpg
 ```
 
 The example refuses a nonempty output directory. Optional fourth argv is an older
@@ -229,11 +229,11 @@ binary for transactional apply/rollback; this feature branch intentionally does
 not contain the separate PR #4 transaction fixes:
 
 ```sh
-feature_bin=/home/kuroki/Projects/chroma/local/wallpaper-generation/target/release/chroma
-audited_bin=/home/kuroki/Projects/chroma/target/release/chroma
-chroma_config=/home/kuroki/.config/chroma
-chroma_state=/home/kuroki/.local/state/chroma
-"$feature_bin" --config-dir "$chroma_config" --state-dir "$chroma_state" generate   /home/kuroki/Pictures/wallpapers/foggy_forest.jpg   --mode dark --id foggy-forest-preview --name 'Foggy Forest Preview'
+feature_bin=/home/example/Projects/chroma/local/wallpaper-generation/target/release/chroma
+audited_bin=/home/example/Projects/chroma/target/release/chroma
+chroma_config=/home/example/.config/chroma
+chroma_state=/home/example/.local/state/chroma
+"$feature_bin" --config-dir "$chroma_config" --state-dir "$chroma_state" generate   /home/example/Pictures/wallpapers/foggy_forest.jpg   --mode dark --id foggy-forest-preview --name 'Foggy Forest Preview'
 "$audited_bin" --config-dir "$chroma_config" --state-dir "$chroma_state" validate foggy-forest-preview
 "$audited_bin" --config-dir "$chroma_config" --state-dir "$chroma_state" apply foggy-forest-preview --dry-run --no-reload
 ```

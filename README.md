@@ -48,7 +48,7 @@ export PATH="$HOME/.local/bin:$PATH"
 chroma --help
 ```
 
-The installer uses Bash, curl, a trusted CA bundle, tar, gzip, and standard shell utilities including `sha256sum`. It verifies the archive against the checksums in the selected GitHub release and installs into `~/.local/bin`. Run the same script to update, or use `bash install.sh --version v0.3.1` to select a version. If needed, add the PATH line to your shell startup file. [Release downloads](https://github.com/kuroki727/chroma/releases)
+The installer uses Bash, curl, a trusted CA bundle, tar, gzip, and standard shell utilities including `sha256sum`. It verifies the archive against the checksums in the selected GitHub release and installs into `~/.local/bin`. Run the same script to update, or use `bash install.sh --version v0.4.0` to select a version. If needed, add the PATH line to your shell startup file. [Release downloads](https://github.com/kuroki727/chroma/releases)
 
 To remove the binary and keep your configuration, palettes, and state:
 
@@ -57,12 +57,14 @@ curl -fsSLO https://raw.githubusercontent.com/kuroki727/chroma/main/uninstall.sh
 bash uninstall.sh
 ```
 
+Chroma 0.4.0 adds the optional Neovim integration. It requires the matching runtime from the tagged source tree and a supported Neovim version. Fieldnote Shell consumes the desktop palette interface independently of the Neovim runtime. See the [Neovim setup](docs/NEOVIM.md) and [changelog](CHANGELOG.md). The standalone binary does not require systemd. Arch Linux is the local validation environment. Artix Linux has not been tested.
+
 ### Cargo and distro packages
 
 If you have Rust, Cargo, and a C linker, install from this repository:
 
 ```sh
-cargo install --locked --git https://github.com/kuroki727/chroma.git --tag v0.3.1 --root "$HOME/.local"
+cargo install --locked --git https://github.com/kuroki727/chroma.git --tag v0.4.0 --root "$HOME/.local"
 ```
 
 For a local checkout use `cargo install --locked --path . --root "$HOME/.local"`. Install from this Git repository to select the desktop color engine. The package named `chroma` on crates.io belongs to a different project.

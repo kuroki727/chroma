@@ -30,13 +30,13 @@ these are observations for this machine, not portable path discovery guarantees.
 
 | Component | Observed path / status |
 | --- | --- |
-| Niri | `/home/kuroki/.config/niri/config.kdl`; startup launches Waybar and `/home/kuroki/.local/bin/island`, binds launch plain Kitty/Fuzzel |
-| Waybar | `/home/kuroki/.config/waybar/config.jsonc`, `style.css`, `scripts/`; JSONC includes user click actions, none executed |
-| Fuzzel | `/home/kuroki/.config/fuzzel/fuzzel.ini`; all ten colors; background alpha EE |
-| Kitty | `/home/kuroki/.config/kitty/kitty.conf`; complete 16 ANSI colors |
-| GTK3 | `/home/kuroki/.config/gtk-3.0/` exists, empty; no settings.ini or gtk.css |
-| Island | `/home/kuroki/.config/island/config.jsonc`, `style.css`; defaults verified in `/home/kuroki/Projects/island/config.hpp`; accepts `-s` stylesheet argument, no CSS imports |
-| Chroma | `/home/kuroki/.config/chroma/` contains a local `generated` palette; config.toml absent; `/home/kuroki/.local/state/chroma` absent |
+| Niri | `/home/example/.config/niri/config.kdl`; startup launches Waybar and `/home/example/.local/bin/island`, binds launch plain Kitty/Fuzzel |
+| Waybar | `/home/example/.config/waybar/config.jsonc`, `style.css`, `scripts/`; JSONC includes user click actions, none executed |
+| Fuzzel | `/home/example/.config/fuzzel/fuzzel.ini`; all ten colors; background alpha EE |
+| Kitty | `/home/example/.config/kitty/kitty.conf`; complete 16 ANSI colors |
+| GTK3 | `/home/example/.config/gtk-3.0/` exists, empty; no settings.ini or gtk.css |
+| Island | `/home/example/.config/island/config.jsonc`, `style.css`; defaults verified in `/home/example/Projects/island/config.hpp`; accepts `-s` stylesheet argument, no CSS imports |
+| Chroma | `/home/example/.config/chroma/` contains a local `generated` palette; config.toml absent; `/home/example/.local/state/chroma` absent |
 
 Inspected desktop directories are user-owned UID/GID 1000, mode 0755 (GTK3 and
 Chroma 0700); inspected config leaves are regular 0644 files, without symlinks.
@@ -113,7 +113,7 @@ Reproduce native and error-injection checks from this repository:
 
 ```sh
 python3 scripts/validate-desktop-copies.py --chroma target/release/chroma \
-  --desktop-dir /home/kuroki/.config --island-source /home/kuroki/Projects/island
+  --desktop-dir /home/example/.config --island-source /home/example/Projects/island
 python3 scripts/check-enospc.py --chroma target/release/chroma
 ```
 
@@ -175,11 +175,11 @@ does not authorize desktop wiring or process control.
    before any write. These commands are read-only:
 
    ```sh
-   cd /home/kuroki/Projects/chroma
+   cd /home/example/Projects/chroma
    ./target/release/chroma doctor
    ./target/release/chroma adapters detect
    ps -C niri,waybar,kitty,island -o pid,args
-   ./target/release/chroma integrate --plan --desktop-dir /home/kuroki/.config
+   ./target/release/chroma integrate --plan --desktop-dir /home/example/.config
    ```
 
    Expected today: missing Chroma config diagnostic, setup-required integrations,
@@ -208,14 +208,14 @@ does not authorize desktop wiring or process control.
    palettes, including this machine's local generated preset.
 
    ```sh
-   chroma_bin=/home/kuroki/Projects/chroma/target/release/chroma
-   chroma_config=/home/kuroki/.config/chroma
-   chroma_state=/home/kuroki/.local/state/chroma
+   chroma_bin=/home/example/Projects/chroma/target/release/chroma
+   chroma_config=/home/example/.config/chroma
+   chroma_state=/home/example/.local/state/chroma
    test ! -e "$chroma_config/config.toml" || exit 1
    "$chroma_bin" --config-dir "$chroma_config" --state-dir "$chroma_state" init
    for adapter in niri waybar fuzzel kitty; do
      "$chroma_bin" --config-dir "$chroma_config" --state-dir "$chroma_state" \
-       adapters enable "$adapter" --desktop-dir /home/kuroki/.config --dry-run || break
+       adapters enable "$adapter" --desktop-dir /home/example/.config --dry-run || break
    done
    ```
 
@@ -224,7 +224,7 @@ does not authorize desktop wiring or process control.
    ```sh
    for adapter in niri waybar fuzzel kitty; do
      "$chroma_bin" --config-dir "$chroma_config" --state-dir "$chroma_state" \
-       adapters enable "$adapter" --desktop-dir /home/kuroki/.config || break
+       adapters enable "$adapter" --desktop-dir /home/example/.config || break
    done
    ```
 
@@ -234,10 +234,10 @@ does not authorize desktop wiring or process control.
    ```sh
    python3 - <<'PY'
    from pathlib import Path
-   p = Path('/home/kuroki/.config/chroma/adapters/desktop-island.toml')
+   p = Path('/home/example/.config/chroma/adapters/desktop-island.toml')
    with p.open('x') as f:
        f.write('enabled = true\ndesktop = "island"\n'
-               'config_path = "/home/kuroki/.config/island/style.css"\n'
+               'config_path = "/home/example/.config/island/style.css"\n'
                'output = "generated/desktop-island.css"\n')
    p.chmod(0o600)
    PY
@@ -259,11 +259,11 @@ does not authorize desktop wiring or process control.
 
    | File | Exact connection / preservation requirement |
    | --- | --- |
-   | Niri config.kdl | Append `include "/home/kuroki/.config/chroma/generated/niri.kdl"` once at top level. Preserve every other byte. Validate the full candidate with `niri validate -c "$backup_dir/review-niri.kdl"`. Installing the candidate triggers Niri's existing watcher; no restart. |
-   | Waybar style.css | Use the plan's color-only diff, changing its import to `@import "/home/kuroki/.config/chroma/generated/waybar.css";`. Keep JSONC, scripts, font, padding, geometry and transparent backgrounds. Validate the candidate with the GTK harness compiled below. |
-   | Fuzzel fuzzel.ini | Move the reviewed ten local [colors] entries out of the candidate and set `[main] include=/home/kuroki/.config/chroma/generated/fuzzel.ini`. Keep font, terminal, geometry and border settings. Validate with `fuzzel --check-config --config "$backup_dir/review-fuzzel.ini" --log-no-syslog`. |
-   | Kitty kitty.conf | Append `include /home/kuroki/.config/chroma/generated/kitty.conf` once, last. Validate the candidate through the checked-in native Kitty parser command below; existing terminal processes need separate user action for visual changes. |
-   | Island startup in Niri | Only after separate review, add `"-s" "/home/kuroki/.config/chroma/generated/desktop-island.css"` to its existing spawn-at-startup argv. Validate full Niri candidate again. This takes effect at the next ordinary session start; do not start a second Island or restart the current one. config.jsonc stays untouched. |
+   | Niri config.kdl | Append `include "/home/example/.config/chroma/generated/niri.kdl"` once at top level. Preserve every other byte. Validate the full candidate with `niri validate -c "$backup_dir/review-niri.kdl"`. Installing the candidate triggers Niri's existing watcher; no restart. |
+   | Waybar style.css | Use the plan's color-only diff, changing its import to `@import "/home/example/.config/chroma/generated/waybar.css";`. Keep JSONC, scripts, font, padding, geometry and transparent backgrounds. Validate the candidate with the GTK harness compiled below. |
+   | Fuzzel fuzzel.ini | Move the reviewed ten local [colors] entries out of the candidate and set `[main] include=/home/example/.config/chroma/generated/fuzzel.ini`. Keep font, terminal, geometry and border settings. Validate with `fuzzel --check-config --config "$backup_dir/review-fuzzel.ini" --log-no-syslog`. |
+   | Kitty kitty.conf | Append `include /home/example/.config/chroma/generated/kitty.conf` once, last. Validate the candidate through the checked-in native Kitty parser command below; existing terminal processes need separate user action for visual changes. |
+   | Island startup in Niri | Only after separate review, add `"-s" "/home/example/.config/chroma/generated/desktop-island.css"` to its existing spawn-at-startup argv. Validate full Niri candidate again. This takes effect at the next ordinary session start; do not start a second Island or restart the current one. config.jsonc stays untouched. |
    | GTK3 | No global theme/settings change. CSS-provider validation is not a global GTK appearance test. |
 
    Native candidate checks (all offline):
@@ -273,7 +273,7 @@ does not authorize desktop wiring or process control.
    "$backup_dir/check-gtk" "$backup_dir/review-waybar.css"
    kitty +runpy 'import runpy,sys; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")' \
      scripts/check-kitty-config.py "$backup_dir/review-kitty.conf"
-   c++ -std=c++17 -I /home/kuroki/Projects/island scripts/check-island-parser.cpp \
+   c++ -std=c++17 -I /home/example/Projects/island scripts/check-island-parser.cpp \
      -o "$backup_dir/check-island"
    "$backup_dir/check-island" "$chroma_config/generated/desktop-island.css"
    ```
@@ -310,9 +310,9 @@ does not authorize desktop wiring or process control.
 For an ordinary palette reversal or interrupted apply, retain the same paths:
 
 ```sh
-/home/kuroki/Projects/chroma/target/release/chroma \
-  --config-dir /home/kuroki/.config/chroma \
-  --state-dir /home/kuroki/.local/state/chroma rollback --no-reload
+/home/example/Projects/chroma/target/release/chroma \
+  --config-dir /home/example/.config/chroma \
+  --state-dir /home/example/.local/state/chroma rollback --no-reload
 ```
 
 Expected: previous managed files/state restored, or explicit conflict with pending
@@ -331,7 +331,7 @@ private review directory, never over the whole live tree:
 ```sh
 mkdir -m 700 "$backup_dir/restore-review"
 tar -C "$backup_dir/restore-review" -xpf "$backup_dir/config.tar"
-diff -u "$backup_dir/restore-review/.config/niri/config.kdl" /home/kuroki/.config/niri/config.kdl
+diff -u "$backup_dir/restore-review/.config/niri/config.kdl" /home/example/.config/niri/config.kdl
 ```
 
 Repeat diffs for Waybar/Fuzzel/Kitty/Island/Chroma as applicable. Reverse only the
